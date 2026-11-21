@@ -79,6 +79,12 @@ TRANSFER from=A to=B amount=X:
   unlock mu_
 ```
 
+## Test
+
+```bash
+make && scripts/concurrency_test.sh   # 20 clients x 50 deposits into one account; balance must be exact (runs in CI)
+```
+
 ## Tech
 
 C++17 · POSIX TCP sockets · `std::thread` · `std::mutex` · `std::map` · File I/O
