@@ -1,4 +1,5 @@
 #include "bank.h"
+#include <cmath>
 #include <fstream>
 #include <sstream>
 #include <iomanip>
@@ -34,7 +35,7 @@ void Bank::save() {
 }
 
 std::string Bank::open_account(const std::string& fname, const std::string& lname, double balance) {
-    if (balance < 500) return "ERR minimum opening balance is 500";
+    if (!std::isfinite(balance) || balance < 500) return "ERR minimum opening balance is 500";
     std::lock_guard<std::mutex> lk(mu_);
     long id = next_id_++;
     accounts_.emplace(id, Account(id, fname, lname, balance));
@@ -80,6 +81,9 @@ std::string Bank::transfer(long from, long to, double amount) {
     auto it_to   = accounts_.find(to);
     if (it_from == accounts_.end()) return "ERR source account not found";
     if (it_to   == accounts_.end()) return "ERR destination account not found";
+    if (it_from != it_to && !it_to->second.can_deposit(amount)) {
+        return "ERR invalid amount or destination balance would overflow";
+    }
     if (!it_from->second.transfer_out(amount)) return "ERR insufficient funds";
     it_to->second.deposit(amount);
     save();

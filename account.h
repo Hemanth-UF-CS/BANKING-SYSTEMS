@@ -21,6 +21,7 @@ public:
     double balance()   const { return balance_; }
     const std::vector<Transaction>& history() const { return history_; }
 
+    bool can_deposit(double amount) const;
     bool deposit(double amount);
     bool withdraw(double amount);
     bool transfer_out(double amount);
