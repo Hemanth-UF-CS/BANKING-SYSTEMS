@@ -14,3 +14,5 @@ jobs:
         run: make CXXFLAGS="-std=c++17 -Wall -Wextra -Werror -O2 -pthread"
       - name: Concurrent deposits keep an exact balance
         run: scripts/concurrency_test.sh
+      - name: Preserve balances across restart
+        run: python3 scripts/persistence_test.py

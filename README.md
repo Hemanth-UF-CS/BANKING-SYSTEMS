@@ -17,7 +17,7 @@ A multithreaded client–server banking system in C++ using TCP sockets. The ser
 
 - **Thread-per-connection** — each accepted client runs in a detached `std::thread`
 - **`std::mutex`** on every Bank operation — balance reads/writes are serialised; no torn updates under concurrent load
-- **File persistence** — accounts written to `accounts.dat` after every mutation; server reloads on restart
+- **File persistence** — accounts written to `accounts.dat` after every mutation; server reloads on restart. Persisted balances retain the full precision of the in-memory value. The demonstration uses binary floating point and stores transaction history in memory
 - **Text protocol over TCP** — newline-delimited commands, easy to test with `nc` or `telnet`
 
 ## Build
@@ -83,6 +83,10 @@ TRANSFER from=A to=B amount=X:
 
 ```bash
 make && scripts/concurrency_test.sh   # 20 clients x 50 deposits into one account; balance must be exact (runs in CI)
+```
+
+```bash
+python3 scripts/persistence_test.py   # precision across restart and rejected transfers (runs in CI)
 ```
 
 ## Tech
